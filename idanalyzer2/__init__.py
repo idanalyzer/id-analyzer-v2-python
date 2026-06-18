@@ -7,7 +7,7 @@ KYC profile management, webhook management, and account information.
 
 Importing this package re-exports the public API client classes (for example
 :class:`Scanner`, :class:`Biometric`, :class:`Docupass`, :class:`AML`,
-:class:`Contract`, :class:`Transaction`, :class:`ProfileAPI`,
+:class:`KYB`, :class:`Contract`, :class:`Transaction`, :class:`ProfileAPI`,
 :class:`Webhook`, :class:`Account`) and the :class:`Profile` configuration
 helper, along with the :class:`APIError` and :class:`InvalidArgumentException`
 exception types.

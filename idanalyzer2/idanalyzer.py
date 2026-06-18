@@ -1823,6 +1823,92 @@ class AML(_ApiParent):
         return ApiExceptionHandle(resp, self.throwError)
 
 
+class KYB(_ApiParent):
+    """Client for KYB (Know Your Business) verification.
+
+    Wraps the ``/kyb`` API endpoint to verify a business from its
+    registration/incorporation document: extract the company details, check
+    official company registries, screen against sanctions/PEP watchlists, and
+    return directors and owners to verify.
+    """
+
+    def __init__(self, apiKey=None):
+        """Initialize the KYB client.
+
+        Args:
+            apiKey (str, optional): Your ID Analyzer API key. If omitted, the
+                key is read from the ``IDANALYZER_KEY`` environment variable.
+                Defaults to None.
+
+        Raises:
+            Exception: If no API key is supplied and ``IDANALYZER_KEY`` is
+                unset or empty.
+        """
+        super().__init__(apiKey)
+
+    def verify(self, document: str = "", legalName: str = "", legalNameLocal: str = "",
+               registrationNumber: str = "", taxNumber: str = "", lei: str = "",
+               country: str = "", state: str = "", entityType: str = ""):
+        """Verify a business.
+
+        Provide a registration/incorporation document and/or known business
+        identifiers; the service extracts the company details, checks official
+        company registries, screens against sanctions/PEP watchlists, and
+        returns directors and owners to verify. At least one of ``document``,
+        ``legalName`` or ``registrationNumber`` must be supplied.
+
+        Args:
+            document (str): Registration/incorporation document — a file path,
+                raw base64, URL or data URL. Defaults to ``""``.
+            legalName (str): Registered legal name of the business. Defaults to
+                ``""``.
+            legalNameLocal (str): Registered legal name in the local
+                language/script. Defaults to ``""``.
+            registrationNumber (str): Company registration / incorporation
+                number. Defaults to ``""``.
+            taxNumber (str): Business tax number. Defaults to ``""``.
+            lei (str): Legal Entity Identifier (LEI). Defaults to ``""``.
+            country (str): Two-letter ISO country code where the business is
+                registered. Defaults to ``""``.
+            state (str): State/province where the business is registered.
+                Defaults to ``""``.
+            entityType (str): Business entity type. Defaults to ``""``.
+
+        Returns:
+            dict: The decoded API response containing the verification result.
+
+        Raises:
+            InvalidArgumentException: If none of ``document``, ``legalName`` or
+                ``registrationNumber`` is supplied.
+            APIError: If exception throwing is enabled and the API returns an
+                error.
+        """
+        if document == "" and legalName == "" and registrationNumber == "":
+            raise InvalidArgumentException("Provide a document, or legalName/registrationNumber.")
+        payload = {}
+        if document != "":
+            payload['document'] = ParseInput(document, True)
+        if legalName != "":
+            payload['legalName'] = legalName
+        if legalNameLocal != "":
+            payload['legalNameLocal'] = legalNameLocal
+        if registrationNumber != "":
+            payload['registrationNumber'] = registrationNumber
+        if taxNumber != "":
+            payload['taxNumber'] = taxNumber
+        if lei != "":
+            payload['lei'] = lei
+        if entityType != "":
+            payload['entityType'] = entityType
+        if country != "":
+            payload['countryIso2'] = country
+        if state != "":
+            payload['state'] = state
+
+        resp = self.http.post(GetEndpoint('kyb'), json=payload, timeout=120)
+        return ApiExceptionHandle(resp, self.throwError)
+
+
 class ProfileAPI(_ApiParent):
     """Client for server-side KYC profile management.
 

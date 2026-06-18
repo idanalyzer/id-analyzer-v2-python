@@ -61,6 +61,14 @@ aml = AML("YOUR_API_KEY")
 aml.search(name="John Smith", country="US")          # POST /aml
 aml.searchV3(text="John Smith", limit=10, page=1)    # POST /amlv3
 
+# KYB — business verification
+# Verify a business from its registration/incorporation document: extract
+# details, check official company registries, screen against sanctions/PEP,
+# and return directors/owners to verify.
+kyb = KYB("YOUR_API_KEY")
+kyb.verify(document="registration.jpg")                              # from a document
+kyb.verify(legalName="ACME CORPORATION", registrationNumber="12345678", country="US")  # from known details
+
 # DocuPass — hosted remote verification link
 docupass = Docupass("YOUR_API_KEY")
 link = docupass.createDocupass("YOUR_PROFILE_ID")
@@ -78,6 +86,7 @@ The SDK wraps the complete ID Analyzer API v2 surface:
 | `Scanner` | `scan`, `quickScan`, `veryQuickScan` |
 | `Biometric` | `verifyFace`, `verifyLiveness` |
 | `AML` | `search` (`/aml`), `searchV3` (`/amlv3`) |
+| `KYB` | `verify` (`/kyb`) |
 | `Contract` | `generate` + template CRUD |
 | `Transaction` | `getTransaction`, `listTransaction`, `updateTransaction`, `deleteTransaction`, `exportTransaction`, `saveImage`, `saveFile` |
 | `Docupass` | `createDocupass`, `listDocupass`, `getDocupass`, `deleteDocupass` |
