@@ -62,12 +62,13 @@ aml.search(name="John Smith", country="US")          # POST /aml
 aml.searchV3(text="John Smith", limit=10, page=1)    # POST /amlv3
 
 # KYB — business verification
-# Verify a business from its registration/incorporation document: extract
-# details, check official company registries, screen against sanctions/PEP,
-# and return directors/owners to verify.
+# Verify a business from its registration/incorporation document. A document
+# is required; an optional profile selects the KYC profile. The service
+# extracts the company details, checks official company registries, screens
+# against sanctions/PEP, and returns directors/owners to verify.
 kyb = KYB("YOUR_API_KEY")
-kyb.verify(document="registration.jpg")                              # from a document
-kyb.verify(legalName="ACME CORPORATION", registrationNumber="12345678", country="US")  # from known details
+kyb.verify(document="registration.jpg")                       # document required
+kyb.verify(document="registration.jpg", profile="YOUR_PROFILE_ID")  # with a KYC profile
 
 # DocuPass — hosted remote verification link
 docupass = Docupass("YOUR_API_KEY")

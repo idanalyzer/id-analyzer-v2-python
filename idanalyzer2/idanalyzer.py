@@ -1846,64 +1846,33 @@ class KYB(_ApiParent):
         """
         super().__init__(apiKey)
 
-    def verify(self, document: str = "", legalName: str = "", legalNameLocal: str = "",
-               registrationNumber: str = "", taxNumber: str = "", lei: str = "",
-               country: str = "", state: str = "", entityType: str = ""):
-        """Verify a business.
+    def verify(self, document: str = "", profile: str = None):
+        """Verify a business from its registration/incorporation document.
 
-        Provide a registration/incorporation document and/or known business
-        identifiers; the service extracts the company details, checks official
-        company registries, screens against sanctions/PEP watchlists, and
-        returns directors and owners to verify. At least one of ``document``,
-        ``legalName`` or ``registrationNumber`` must be supplied.
+        A document is required; an optional profile selects the KYC profile.
+        The service extracts the company details, checks official company
+        registries, screens against sanctions/PEP watchlists, and returns
+        directors and owners to verify.
 
         Args:
             document (str): Registration/incorporation document — a file path,
-                raw base64, URL or data URL. Defaults to ``""``.
-            legalName (str): Registered legal name of the business. Defaults to
-                ``""``.
-            legalNameLocal (str): Registered legal name in the local
-                language/script. Defaults to ``""``.
-            registrationNumber (str): Company registration / incorporation
-                number. Defaults to ``""``.
-            taxNumber (str): Business tax number. Defaults to ``""``.
-            lei (str): Legal Entity Identifier (LEI). Defaults to ``""``.
-            country (str): Two-letter ISO country code where the business is
-                registered. Defaults to ``""``.
-            state (str): State/province where the business is registered.
-                Defaults to ``""``.
-            entityType (str): Business entity type. Defaults to ``""``.
+                raw base64, URL or data URL. Required. Defaults to ``""``.
+            profile (str, optional): KYC profile to apply to the verification.
+                Defaults to None.
 
         Returns:
             dict: The decoded API response containing the verification result.
 
         Raises:
-            InvalidArgumentException: If none of ``document``, ``legalName`` or
-                ``registrationNumber`` is supplied.
+            InvalidArgumentException: If ``document`` is missing or empty.
             APIError: If exception throwing is enabled and the API returns an
                 error.
         """
-        if document == "" and legalName == "" and registrationNumber == "":
-            raise InvalidArgumentException("Provide a document, or legalName/registrationNumber.")
-        payload = {}
-        if document != "":
-            payload['document'] = ParseInput(document, True)
-        if legalName != "":
-            payload['legalName'] = legalName
-        if legalNameLocal != "":
-            payload['legalNameLocal'] = legalNameLocal
-        if registrationNumber != "":
-            payload['registrationNumber'] = registrationNumber
-        if taxNumber != "":
-            payload['taxNumber'] = taxNumber
-        if lei != "":
-            payload['lei'] = lei
-        if entityType != "":
-            payload['entityType'] = entityType
-        if country != "":
-            payload['countryIso2'] = country
-        if state != "":
-            payload['state'] = state
+        if document is None or document == "":
+            raise InvalidArgumentException("A business document (image or PDF) is required.")
+        payload = {'document': ParseInput(document, True)}
+        if profile is not None and profile != "":
+            payload['profile'] = profile
 
         resp = self.http.post(GetEndpoint('kyb'), json=payload, timeout=120)
         return ApiExceptionHandle(resp, self.throwError)

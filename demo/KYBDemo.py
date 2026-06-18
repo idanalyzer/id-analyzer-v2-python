@@ -6,16 +6,17 @@ try:
     k = KYB('CBoQpSfkRcPvUhstucIPfiGNLPVuwB23')
     k.throwApiException(True)
 
-    # Verify a business from its registration/incorporation document: extract
-    # details, check official company registries, screen against sanctions/PEP,
-    # and return directors/owners to verify.
+    # Verify a business from its registration/incorporation document. A document
+    # is required; an optional profile selects the KYC profile. The service
+    # extracts the company details, checks official company registries, screens
+    # against sanctions/PEP, and returns directors/owners to verify.
     resp = k.verify(document="registration.jpg")
     with open('kybVerify.json', 'w') as f:
         f.write(json.dumps(resp, indent=4))
 
-    # Or verify from known business details.
-    resp2 = k.verify(legalName="ACME CORPORATION", registrationNumber="12345678", country="US")
-    with open('kybVerifyDetails.json', 'w') as f:
+    # Optionally apply a KYC profile.
+    resp2 = k.verify(document="registration.jpg", profile="YOUR_PROFILE_ID")
+    with open('kybVerifyProfile.json', 'w') as f:
         f.write(json.dumps(resp2, indent=4))
 except APIError as e:
     print(traceback.format_exc())
