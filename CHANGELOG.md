@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0 (2026-06-19)
+
+### Changed (breaking)
+- `KYB.verify` now **requires a business document**. Its signature is
+  `verify(document, profile=None)` — the data-only (name/number) lookup and
+  all related parameters (`legalName`, `legalNameLocal`, `registrationNumber`,
+  `taxNumber`, `lei`, `country`, `state`, `entityType`) have been removed.
+  Calling `verify` without a `document` raises `InvalidArgumentException`.
+
 ## 1.1.0 (2026-06-03)
 
 Full API v2 surface parity + base URL fix.
